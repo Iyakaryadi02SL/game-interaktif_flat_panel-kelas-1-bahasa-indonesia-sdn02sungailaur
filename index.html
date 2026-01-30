@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Teman Baru - Membaca Suku Kata</title>
+<style>
+    body {
+        margin: 0;
+        font-family: "Comic Sans MS", Arial, sans-serif;
+        background: #e0f7fa;
+        text-align: center;
+    }
+    .panel {
+        max-width: 900px;
+        margin: 20px auto;
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    h1 {
+        color: #ff6f00;
+        font-size: 42px;
+    }
+    h2 {
+        color: #0277bd;
+        font-size: 32px;
+    }
+    button {
+        font-size: 26px;
+        padding: 12px 25px;
+        margin: 10px;
+        border: none;
+        border-radius: 15px;
+        background: #4fc3f7;
+        color: #fff;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #039be5;
+    }
+    .hidden { display: none; }
+
+    .suku {
+        font-size: 80px;
+        background: #fff176;
+        width: 180px;
+        margin: 30px auto;
+        padding: 20px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+
+    .choices button {
+        width: 120px;
+        font-size: 32px;
+        background: #81c784;
+    }
+
+    .feedback {
+        font-size: 32px;
+        margin-top: 20px;
+    }
+
+    .drop-zone {
+        width: 200px;
+        height: 120px;
+        margin: 20px auto;
+        border: 4px dashed #90caf9;
+        border-radius: 15px;
+        line-height: 120px;
+        font-size: 26px;
+        color: #0288d1;
+    }
+
+    .drag {
+        display: inline-block;
+        background: #ffcc80;
+        padding: 20px 30px;
+        margin: 10px;
+        border-radius: 15px;
+        font-size: 32px;
+        cursor: grab;
+    }
+
+    footer {
+        margin-top: 30px;
+        font-size: 18px;
+        color: #555;
+    }
+
+    img {
+        width: 200px;
+        height: auto;
+        border-radius: 15px;
+        margin: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+    <!-- HALAMAN PEMBUKA -->
+    <div id="startScreen">
+        <h1>Teman Baru 👧🧒</h1>
+        <p style="font-size:26px;">Ayo belajar membaca suku kata!</p>
+        <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" alt="Anak-anak berkenalan">
+        <br>
+        <button onclick="startGame()">Mulai Bermain</button>
+    </div>
+
+    <!-- PENGENALAN SUKU KATA -->
+    <div id="learnScreen" class="hidden">
+        <h2>Kenalan Suku Kata</h2>
+        <div id="sukuDisplay" class="suku" onclick="speak(currentSuku)">ma</div>
+        <p style="font-size:24px;">Sentuh suku kata untuk mendengar suaranya</p>
+        <button onclick="nextSuku()">Lanjut</button>
+    </div>
+
+    <!-- LATIHAN PILIHAN -->
+    <div id="quizScreen" class="hidden">
+        <h2>Pilih Suku Kata yang Benar</h2>
+        <p style="font-size:26px;">Mana yang dibaca:</p>
+        <div id="quizTarget" class="suku">ma</div>
+        <div class="choices" id="choices"></div>
+        <div id="quizFeedback" class="feedback"></div>
+        <button onclick="startDrag()">Lanjut</button>
+    </div>
+
+    <!-- DRAG & DROP -->
+    <div id="dragScreen" class="hidden">
+        <h2>Seret Suku Kata</h2>
+        <div class="drop-zone" id="dropZone">Letakkan di sini</div>
+        <div id="dragItems"></div>
+        <div id="dragFeedback" class="feedback"></div>
+        <button onclick="endGame()">Selesai</button>
+    </div>
+
+    <!-- PENUTUP -->
+    <div id="endScreen" class="hidden">
+        <h2>🎉 Hebat! 🎉</h2>
+        <p style="font-size:30px;">Kamu hebat sudah mengenal teman baru!</p>
+        <button onclick="location.reload()">Ulangi</button>
+        <button onclick="window.close()">Keluar</button>
+    </div>
+
+    <footer>
+        Dibuat oleh <strong>Dwi Apriyani, S.E., Gr.</strong><br>
+        SDN 02 Sungai Laur
+    </footer>
+</div>
+
+<script>
+const sukuKata = ["ma","mi","mu","me","mo"];
+let index = 0;
+let currentSuku = "ma";
+
+function speak(text){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "id-ID";
+    u.rate = 0.7;
+    speechSynthesis.speak(u);
+}
+
+function startGame(){
+    startScreen.classList.add("hidden");
+    learnScreen.classList.remove("hidden");
+}
+
+function nextSuku(){
+    index++;
+    if(index < sukuKata.length){
+        currentSuku = sukuKata[index];
+        sukuDisplay.innerText = currentSuku;
+    } else {
+        learnScreen.classList.add("hidden");
+        startQuiz();
+    }
+}
+
+function startQuiz(){
+    quizScreen.classList.remove("hidden");
+    currentSuku = sukuKata[Math.floor(Math.random()*sukuKata.length)];
+    quizTarget.innerText = currentSuku;
+    speak(currentSuku);
+    quizFeedback.innerText = "";
+    choices.innerHTML = "";
+    sukuKata.forEach(s=>{
+        const b = document.createElement("button");
+        b.innerText = s;
+        b.onclick = ()=>checkAnswer(s);
+        choices.appendChild(b);
+    });
+}
+
+function checkAnswer(val){
+    if(val === currentSuku){
+        quizFeedback.innerHTML = "😊 Hebat!";
+        speak("Hebat");
+    } else {
+        quizFeedback.innerHTML = "🙂 Coba lagi";
+        speak("Coba lagi");
+    }
+}
+
+function startDrag(){
+    quizScreen.classList.add("hidden");
+    dragScreen.classList.remove("hidden");
+    dragFeedback.innerText = "";
+    currentSuku = sukuKata[Math.floor(Math.random()*sukuKata.length)];
+    dropZone.innerText = "Letakkan: " + currentSuku;
+    dragItems.innerHTML = "";
+
+    sukuKata.forEach(s=>{
+        const d = document.createElement("div");
+        d.className = "drag";
+        d.innerText = s;
+        d.draggable = true;
+        d.ondragstart = e => e.dataTransfer.setData("text", s);
+        dragItems.appendChild(d);
+    });
+}
+
+dropZone.ondragover = e => e.preventDefault();
+dropZone.ondrop = e => {
+    const data = e.dataTransfer.getData("text");
+    if(data === currentSuku){
+        dragFeedback.innerHTML = "😄 Hebat!";
+        speak("Hebat");
+    } else {
+        dragFeedback.innerHTML = "🙂 Coba lagi";
+        speak("Coba lagi");
+    }
+};
+
+function endGame(){
+    dragScreen.classList.add("hidden");
+    endScreen.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
